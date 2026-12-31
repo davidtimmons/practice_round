@@ -4,29 +4,51 @@ schema: spec-driven
 # Add only constraints that should guide OpenSpec artifacts and workflows.
 # Include constraints an agent cannot infer by reading the code.
 # Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+context: |
+  This is a single-user, local, fully offline, deterministic desktop browser app.
+  There will be no user accounts, cloud sync, external services, or built-in AI.
+  Keep the curriculum extensible beyond algorithms, JavaScript, and Elixir.
+  Do not add external dependencies without explicit user approval.
 
 # Per-artifact rules (optional)
 # Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+rules:
+  proposal:
+    - State what is out of scope.
+  design:
+    - Before proposing a new external dependency or architectural pattern, either ask the user or list it as an open decision with alternatives.
+    - Include at least one Mermaid diagram illustrating architecture, data flow, or state transitions.
+  tasks:
+    - Organize tasks into independent groups that can be implemented in parallel, and note any prerequisite groups.
+    - Label each task with its group tag (e.g., `[tag]`).
+    - Prefer small, independently testable tasks that minimize the lines of code changed at once.
 
 # Per-operation guidance (optional)
 # Add advisory guidance for how apply and archive work should be conducted.
 # This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+operations:
+  apply:
+    guidance:
+      - Document every new or modified function according to `AGENTS.md`.
+
+# Lifecycle actions (optional)
+# Attach agent instructions to workflow hooks.
+lifecycle:
+  actions:
+    review-elixir-style:
+      title: Review Elixir style
+      description: Delegate an Elixir style review to a subagent and fix findings you agree with.
+      instructions: |
+        Have a subagent run the `review-elixir-style` skill on the current branch diff. Evaluate the reported findings; then fix only those you agree with, in order.
+    review-prose:
+      title: Review prose
+      description: Delegate a prose review to a subagent and fix findings you agree with.
+      instructions: |
+        Have a subagent run the `review-prose` skill on the current branch diff. Evaluate the reported findings; then fix only those you agree with, in order.
+  triggers:
+    - on: change.apply.completed
+      action: review-elixir-style
+      mode: auto
+    - on: change.apply.completed
+      action: review-prose
+      mode: auto
