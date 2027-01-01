@@ -1,4 +1,8 @@
 defmodule PracticeRoundWeb.Router do
+  @moduledoc """
+  Routes HTTP and LiveView requests to application handlers.
+  """
+
   use PracticeRoundWeb, :router
 
   pipeline :browser do

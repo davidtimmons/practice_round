@@ -1,4 +1,8 @@
 defmodule PracticeRoundWeb.PageControllerTest do
+  @moduledoc """
+  Verifies HTTP responses for `PracticeRoundWeb.PageController`.
+  """
+
   use PracticeRoundWeb.ConnCase, async: false
 
   test "GET /", %{conn: conn} do

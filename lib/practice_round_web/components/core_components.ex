@@ -28,7 +28,19 @@ defmodule PracticeRoundWeb.CoreComponents do
   """
   use Phoenix.Component
 
+  alias Phoenix.HTML.Form
+  alias Phoenix.HTML.FormField
   alias Phoenix.LiveView.JS
+  alias Phoenix.LiveView.LiveStream
+  alias Phoenix.LiveView.Rendered
+
+  @typedoc """
+  A `Phoenix.LiveView.JS` command struct.
+
+  Uses `%JS{}` rather than `JS.t()` because `JS.t()` embeds an opaque `ops`
+  field that Dialyzer rejects with `JS.show/2` and `JS.hide/2`, which lack specs.
+  """
+  @type js_command() :: %JS{}
 
   @doc """
   Renders flash notices.
@@ -53,6 +65,7 @@ defmodule PracticeRoundWeb.CoreComponents do
 
   slot :inner_block, doc: "the optional inner block that renders the flash message"
 
+  @spec flash(map()) :: Rendered.t()
   def flash(assigns) do
     assigns = assign_new(assigns, :id, fn -> "flash-#{assigns.kind}" end)
 
@@ -99,6 +112,7 @@ defmodule PracticeRoundWeb.CoreComponents do
   attr :variant, :string, values: ~w(primary)
   slot :inner_block, required: true
 
+  @spec button(map()) :: Rendered.t()
   def button(%{rest: rest} = assigns) do
     variants = %{"primary" => "btn-primary", nil => "btn-primary btn-soft"}
 
@@ -172,7 +186,7 @@ defmodule PracticeRoundWeb.CoreComponents do
     values: ~w(checkbox color date datetime-local email file month number password
                search select tel text textarea time url week hidden)
 
-  attr :field, Phoenix.HTML.FormField,
+  attr :field, FormField,
     doc: "a form field struct retrieved from the form, for example: @form[:email]"
 
   attr :errors, :list, default: []
@@ -187,7 +201,8 @@ defmodule PracticeRoundWeb.CoreComponents do
     include: ~w(accept autocomplete capture cols disabled form list max maxlength min minlength
                 multiple pattern placeholder readonly required rows size step)
 
-  def input(%{field: %Phoenix.HTML.FormField{} = field} = assigns) do
+  @spec input(map()) :: Rendered.t()
+  def input(%{field: %FormField{} = field} = assigns) do
     errors = if Phoenix.Component.used_input?(field), do: field.errors, else: []
 
     assigns
@@ -207,7 +222,7 @@ defmodule PracticeRoundWeb.CoreComponents do
   def input(%{type: "checkbox"} = assigns) do
     assigns =
       assign_new(assigns, :checked, fn ->
-        Phoenix.HTML.Form.normalize_value("checkbox", assigns[:value])
+        Form.normalize_value("checkbox", assigns[:value])
       end)
 
     ~H"""
@@ -250,7 +265,7 @@ defmodule PracticeRoundWeb.CoreComponents do
           {@rest}
         >
           <option :if={@prompt} value="">{@prompt}</option>
-          {Phoenix.HTML.Form.options_for_select(@options, @value)}
+          {Form.options_for_select(@options, @value)}
         </select>
       </label>
       <.error :for={msg <- @errors}>{msg}</.error>
@@ -271,7 +286,7 @@ defmodule PracticeRoundWeb.CoreComponents do
             @errors != [] && (@error_class || "textarea-error")
           ]}
           {@rest}
-        >{Phoenix.HTML.Form.normalize_value("textarea", @value)}</textarea>
+        >{Form.normalize_value("textarea", @value)}</textarea>
       </label>
       <.error :for={msg <- @errors}>{msg}</.error>
     </div>
@@ -288,7 +303,7 @@ defmodule PracticeRoundWeb.CoreComponents do
           type={@type}
           name={@name}
           id={@id}
-          value={Phoenix.HTML.Form.normalize_value(@type, @value)}
+          value={Form.normalize_value(@type, @value)}
           class={[
             @class || "w-full input",
             @errors != [] && (@error_class || "input-error")
@@ -301,7 +316,8 @@ defmodule PracticeRoundWeb.CoreComponents do
     """
   end
 
-  # Helper used by inputs to generate form errors
+  # Renders a form input error message.
+  @spec error(map()) :: Rendered.t()
   defp error(assigns) do
     ~H"""
     <p class="mt-1.5 flex gap-2 items-center text-sm text-error">
@@ -318,6 +334,7 @@ defmodule PracticeRoundWeb.CoreComponents do
   slot :subtitle
   slot :actions
 
+  @spec header(map()) :: Rendered.t()
   def header(assigns) do
     ~H"""
     <header class={[@actions != [] && "flex items-center justify-between gap-6", "pb-4"]}>
@@ -359,9 +376,10 @@ defmodule PracticeRoundWeb.CoreComponents do
 
   slot :action, doc: "the slot for showing user actions in the last table column"
 
+  @spec table(map()) :: Rendered.t()
   def table(assigns) do
     assigns =
-      with %{rows: %Phoenix.LiveView.LiveStream{}} <- assigns do
+      with %{rows: %LiveStream{}} <- assigns do
         assign(assigns, row_id: assigns.row_id || fn {id, _item} -> id end)
       end
 
@@ -375,7 +393,7 @@ defmodule PracticeRoundWeb.CoreComponents do
           </th>
         </tr>
       </thead>
-      <tbody id={@id} phx-update={is_struct(@rows, Phoenix.LiveView.LiveStream) && "stream"}>
+      <tbody id={@id} phx-update={is_struct(@rows, LiveStream) && "stream"}>
         <tr :for={row <- @rows} id={@row_id && @row_id.(row)}>
           <td
             :for={col <- @col}
@@ -411,6 +429,7 @@ defmodule PracticeRoundWeb.CoreComponents do
     attr :title, :string, required: true
   end
 
+  @spec list(map()) :: Rendered.t()
   def list(assigns) do
     ~H"""
     <ul class="list">
@@ -445,6 +464,7 @@ defmodule PracticeRoundWeb.CoreComponents do
   attr :name, :string, required: true
   attr :class, :any, default: "size-4"
 
+  @spec icon(map()) :: Rendered.t()
   def icon(%{name: "hero-" <> _} = assigns) do
     ~H"""
     <span class={[@name, @class]} />
@@ -453,6 +473,11 @@ defmodule PracticeRoundWeb.CoreComponents do
 
   ## JS Commands
 
+  @doc """
+  Returns a JS command that shows elements matching `selector`.
+  """
+  @spec show(String.t()) :: js_command()
+  @spec show(js_command(), String.t()) :: js_command()
   def show(js \\ %JS{}, selector) do
     JS.show(js,
       to: selector,
@@ -464,6 +489,11 @@ defmodule PracticeRoundWeb.CoreComponents do
     )
   end
 
+  @doc """
+  Returns a JS command that hides elements matching `selector`.
+  """
+  @spec hide(String.t()) :: js_command()
+  @spec hide(js_command(), String.t()) :: js_command()
   def hide(js \\ %JS{}, selector) do
     JS.hide(js,
       to: selector,
@@ -475,18 +505,10 @@ defmodule PracticeRoundWeb.CoreComponents do
   end
 
   @doc """
-  Translates an error message using gettext.
+  Interpolates option values into an error message string.
   """
+  @spec translate_error({String.t(), keyword()}) :: String.t()
   def translate_error({msg, opts}) do
-    # You can make use of gettext to translate error messages by
-    # uncommenting and adjusting the following code:
-
-    # if count = opts[:count] do
-    #   Gettext.dngettext(PracticeRoundWeb.Gettext, "errors", msg, msg, count, opts)
-    # else
-    #   Gettext.dgettext(PracticeRoundWeb.Gettext, "errors", msg, opts)
-    # end
-
     Enum.reduce(opts, msg, fn {key, value}, acc ->
       String.replace(acc, "%{#{key}}", fn _ -> to_string(value) end)
     end)
@@ -495,6 +517,7 @@ defmodule PracticeRoundWeb.CoreComponents do
   @doc """
   Translates the errors for a field from a keyword list of errors.
   """
+  @spec translate_errors([{atom(), {String.t(), keyword()}}], atom()) :: [String.t()]
   def translate_errors(errors, field) when is_list(errors) do
     for {^field, {msg, opts}} <- errors, do: translate_error({msg, opts})
   end

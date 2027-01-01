@@ -1,4 +1,8 @@
 defmodule PracticeRoundWeb.Endpoint do
+  @moduledoc """
+  Serves HTTP requests and LiveView sockets through Bandit.
+  """
+
   use Phoenix.Endpoint, otp_app: :practice_round
 
   # The session will be stored in the cookie and signed,

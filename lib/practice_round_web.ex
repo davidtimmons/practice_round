@@ -17,8 +17,16 @@ defmodule PracticeRoundWeb do
   those modules here.
   """
 
+  @doc """
+  Returns static asset paths served from `priv/static`.
+  """
+  @spec static_paths() :: [String.t()]
   def static_paths, do: ~w(assets fonts images favicon.ico robots.txt)
 
+  @doc """
+  Returns quoted router imports and configuration.
+  """
+  @spec router() :: Macro.t()
   def router do
     quote do
       use Phoenix.Router, helpers: false
@@ -30,12 +38,20 @@ defmodule PracticeRoundWeb do
     end
   end
 
+  @doc """
+  Returns quoted channel configuration.
+  """
+  @spec channel() :: Macro.t()
   def channel do
     quote do
       use Phoenix.Channel
     end
   end
 
+  @doc """
+  Returns quoted controller imports and helpers.
+  """
+  @spec controller() :: Macro.t()
   def controller do
     quote do
       use Phoenix.Controller, formats: [:html, :json]
@@ -46,6 +62,10 @@ defmodule PracticeRoundWeb do
     end
   end
 
+  @doc """
+  Returns quoted LiveView imports and HTML helpers.
+  """
+  @spec live_view() :: Macro.t()
   def live_view do
     quote do
       use Phoenix.LiveView
@@ -54,6 +74,10 @@ defmodule PracticeRoundWeb do
     end
   end
 
+  @doc """
+  Returns quoted LiveComponent imports and HTML helpers.
+  """
+  @spec live_component() :: Macro.t()
   def live_component do
     quote do
       use Phoenix.LiveComponent
@@ -62,6 +86,10 @@ defmodule PracticeRoundWeb do
     end
   end
 
+  @doc """
+  Returns quoted HTML component imports and helpers.
+  """
+  @spec html() :: Macro.t()
   def html do
     quote do
       use Phoenix.Component
@@ -75,6 +103,8 @@ defmodule PracticeRoundWeb do
     end
   end
 
+  # Returns quoted helpers shared across HTML and LiveView modules.
+  @spec html_helpers() :: Macro.t()
   defp html_helpers do
     quote do
       # HTML escaping functionality
@@ -91,6 +121,10 @@ defmodule PracticeRoundWeb do
     end
   end
 
+  @doc """
+  Returns quoted verified routes configuration.
+  """
+  @spec verified_routes() :: Macro.t()
   def verified_routes do
     quote do
       use Phoenix.VerifiedRoutes,

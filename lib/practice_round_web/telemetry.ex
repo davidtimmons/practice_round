@@ -1,12 +1,21 @@
 defmodule PracticeRoundWeb.Telemetry do
+  @moduledoc """
+  Supervises telemetry polling and defines application metrics.
+  """
+
   use Supervisor
   import Telemetry.Metrics
 
+  @doc """
+  Starts the telemetry supervisor.
+  """
+  @spec start_link(term()) :: Supervisor.on_start()
   def start_link(arg) do
     Supervisor.start_link(__MODULE__, arg, name: __MODULE__)
   end
 
   @impl true
+  @spec init(term()) :: {:ok, {Supervisor.sup_flags(), [Supervisor.child_spec()]}}
   def init(_arg) do
     children = [
       # Telemetry poller will execute the given period measurements
@@ -19,6 +28,10 @@ defmodule PracticeRoundWeb.Telemetry do
     Supervisor.init(children, strategy: :one_for_one)
   end
 
+  @doc """
+  Returns Phoenix, database, and VM metric definitions.
+  """
+  @spec metrics() :: [Telemetry.Metrics.t()]
   def metrics do
     [
       # Phoenix Metrics
@@ -83,6 +96,8 @@ defmodule PracticeRoundWeb.Telemetry do
     ]
   end
 
+  # Returns periodic telemetry measurement callbacks.
+  @spec periodic_measurements() :: [{module(), atom(), [term()]}]
   defp periodic_measurements do
     [
       # A module, function and arguments to be invoked periodically.

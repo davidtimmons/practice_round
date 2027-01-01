@@ -1,4 +1,8 @@
 defmodule PracticeRoundWeb.ErrorHTMLTest do
+  @moduledoc """
+  Verifies HTML error rendering in `PracticeRoundWeb.ErrorHTML`.
+  """
+
   use PracticeRoundWeb.ConnCase, async: false
 
   # Bring render_to_string/4 for testing custom views
@@ -9,6 +13,7 @@ defmodule PracticeRoundWeb.ErrorHTMLTest do
   end
 
   test "renders 500.html" do
-    assert render_to_string(PracticeRoundWeb.ErrorHTML, "500", "html", []) == "Internal Server Error"
+    assert render_to_string(PracticeRoundWeb.ErrorHTML, "500", "html", []) ==
+             "Internal Server Error"
   end
 end

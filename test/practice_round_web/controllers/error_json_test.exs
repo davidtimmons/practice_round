@@ -1,4 +1,8 @@
 defmodule PracticeRoundWeb.ErrorJSONTest do
+  @moduledoc """
+  Verifies JSON error rendering in `PracticeRoundWeb.ErrorJSON`.
+  """
+
   use PracticeRoundWeb.ConnCase, async: false
 
   test "renders 404" do
