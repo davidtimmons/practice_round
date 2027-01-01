@@ -35,17 +35,22 @@ operations:
 # Attach agent instructions to workflow hooks.
 lifecycle:
   actions:
+    review-code:
+      title: Review code
+      description: Delegate a code review to a subagent and fix findings you agree with.
+      instructions: Have a subagent run the `review-code` skill on the current branch diff. Evaluate the reported findings; then fix only those you agree with, in order.
     review-elixir-style:
       title: Review Elixir style
       description: Delegate an Elixir style review to a subagent and fix findings you agree with.
-      instructions: |
-        Have a subagent run the `review-elixir-style` skill on the current branch diff. Evaluate the reported findings; then fix only those you agree with, in order.
+      instructions: Have a subagent run the `review-elixir-style` skill on the current branch diff. Evaluate the reported findings; then fix only those you agree with, in order.
     review-prose:
       title: Review prose
       description: Delegate a prose review to a subagent and fix findings you agree with.
-      instructions: |
-        Have a subagent run the `review-prose` skill on the current branch diff. Evaluate the reported findings; then fix only those you agree with, in order.
+      instructions: Have a subagent run the `review-prose` skill on the current branch diff. Evaluate the reported findings; then fix only those you agree with, in order.
   triggers:
+    - on: change.apply.completed
+      action: review-code
+      mode: auto
     - on: change.apply.completed
       action: review-elixir-style
       mode: auto
