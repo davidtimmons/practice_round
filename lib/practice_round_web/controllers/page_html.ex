@@ -1,9 +1,9 @@
 defmodule PracticeRoundWeb.PageHTML do
   @moduledoc """
-  This module contains pages rendered by PageController.
-
-  See the `page_html` directory for all templates available.
+  Renders HTML templates for `PracticeRoundWeb.PageController`, separating
+  page markup from request handling.
   """
+
   use PracticeRoundWeb, :html
 
   embed_templates "page_html/*"

@@ -1,8 +1,9 @@
 defmodule PracticeRoundWeb.Layouts do
   @moduledoc """
-  This module holds layouts and related functionality
-  used by your application.
+  Renders HTML layouts and page-level components so browser views share a
+  consistent document structure without duplicating markup.
   """
+
   use PracticeRoundWeb, :html
 
   alias Phoenix.LiveView.Rendered
